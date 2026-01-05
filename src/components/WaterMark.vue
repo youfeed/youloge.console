@@ -10,7 +10,7 @@ import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 const props = defineProps({
   text: {
     type: String,
-    default: 'Youloge'
+    default: 'Youloge.com'
   },
   fontSize: {
     type: Number,
@@ -44,9 +44,11 @@ const props = defineProps({
 
 const watermarkRef = ref(null)
 let watermarkEl = null
+let watermarkBlobUrl = null
+let watermarkBlob = null
 
-// 生成水印画布
-const createWatermark = () => {
+// 生成水印 Blob URL
+const createWatermarkBlob = () => {
   const canvas = document.createElement('canvas')
   canvas.width = props.width
   canvas.height = props.height
@@ -59,14 +61,26 @@ const createWatermark = () => {
   ctx.textBaseline = 'middle'
   ctx.fillText(props.text, props.width / 2, props.height / 2)
 
-  return canvas.toDataURL()
+  return new Promise((resolve) => {
+    canvas.toBlob((blob) => {
+      const blobUrl = URL.createObjectURL(blob)
+      resolve({ blobUrl, blob })
+    }, 'image/png')
+  })
 }
 
 // 创建水印元素
-const renderWatermark = () => {
+const renderWatermark = async () => {
   if (!watermarkRef.value) return
 
-  const dataUrl = createWatermark()
+  // 释放旧的 Blob URL
+  if (watermarkBlobUrl) {
+    URL.revokeObjectURL(watermarkBlobUrl)
+  }
+
+  const { blobUrl, blob } = await createWatermarkBlob()
+  watermarkBlobUrl = blobUrl
+  watermarkBlob = blob
 
   watermarkEl = document.createElement('div')
   watermarkEl.className = 'watermark-layer'
@@ -78,7 +92,7 @@ const renderWatermark = () => {
     bottom: 0;
     pointer-events: none;
     z-index: ${props.zIndex};
-    background-image: url(${dataUrl});
+    background-image: url(${blobUrl});
     background-repeat: repeat;
     background-size: ${props.gap[0]}px ${props.gap[1]}px;
   `
@@ -92,6 +106,11 @@ const removeWatermark = () => {
   if (watermarkEl && watermarkEl.parentNode) {
     watermarkEl.parentNode.removeChild(watermarkEl)
     watermarkEl = null
+  }
+  // 释放 Blob URL
+  if (watermarkBlobUrl) {
+    URL.revokeObjectURL(watermarkBlobUrl)
+    watermarkBlobUrl = null
   }
 }
 
@@ -120,8 +139,8 @@ const observeWatermark = () => {
 
 let observer = null
 
-onMounted(() => {
-  renderWatermark()
+onMounted(async () => {
+  await renderWatermark()
   observer = observeWatermark()
 })
 
@@ -135,9 +154,9 @@ onBeforeUnmount(() => {
 // 监听 props 变化重新渲染
 watch(
   () => [props.text, props.fontSize, props.fontColor, props.gap, props.rotate],
-  () => {
+  async () => {
     removeWatermark()
-    renderWatermark()
+    await renderWatermark()
   }
 )
 </script>

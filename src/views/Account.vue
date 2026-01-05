@@ -31,83 +31,103 @@
 
     <!-- 数据表格 -->
     <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-      <table class="w-full border-collapse">
-        <thead>
-          <tr class="bg-gray-50">
-            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">ID</th>
-            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">用户名</th>
-            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">邮箱</th>
-            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">角色</th>
-            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">状态</th>
-            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">创建时间</th>
-            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="item in filteredList"
-            :key="item.id"
-            class="hover:bg-gray-50 transition-colors"
-          >
-            <td class="px-4 py-4 text-sm text-gray-600 border-b">{{ item.id }}</td>
-            <td class="px-4 py-4 text-sm text-gray-600 border-b">{{ item.username }}</td>
-            <td class="px-4 py-4 text-sm text-gray-600 border-b">{{ item.email }}</td>
-            <td class="px-4 py-4 border-b">
-              <span
-                :class="[
-                  'px-3 py-1 rounded text-xs',
-                  item.role === 'admin' ? 'bg-red-50 text-red-500' :
-                  item.role === 'user' ? 'bg-blue-50 text-blue-500' :
-                  'bg-gray-100 text-gray-500'
-                ]"
-              >
-                {{ item.role }}
-              </span>
-            </td>
-            <td class="px-4 py-4 border-b">
-              <span
-                :class="[
-                  'px-3 py-1 rounded text-xs',
-                  item.status === 'active' ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'
-                ]"
-              >
-                {{ item.status === 'active' ? '启用' : '禁用' }}
-              </span>
-            </td>
-            <td class="px-4 py-4 text-sm text-gray-600 border-b">{{ formatDate(item.createdAt) }}</td>
-            <td class="px-4 py-4 border-b">
-              <div class="flex gap-2">
-                <button
-                  @click="handleEdit(item)"
-                  class="px-3 py-1.5 bg-blue-50 text-blue-500 rounded text-xs hover:bg-blue-100 transition-colors"
-                >
-                  编辑
-                </button>
-                <button
-                  :class="[
-                    'px-3 py-1.5 rounded text-xs transition-colors',
-                    item.status === 'active'
-                      ? 'bg-red-50 text-red-500 hover:bg-red-100'
-                      : 'bg-green-50 text-green-500 hover:bg-green-100'
-                  ]"
-                  @click="handleToggleStatus(item)"
-                >
-                  {{ item.status === 'active' ? '禁用' : '启用' }}
-                </button>
-                <button
-                  @click="handleDelete(item)"
-                  class="px-3 py-1.5 bg-red-50 text-red-500 rounded text-xs hover:bg-red-100 transition-colors"
-                >
-                  删除
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <div v-if="filteredList.length === 0" class="py-16 text-center text-gray-400 text-sm">
-        暂无数据
+      <!-- 加载状态 -->
+      <div v-if="loading" class="py-16 text-center">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
+        <p class="text-gray-500 text-sm mt-4">加载中...</p>
       </div>
+
+      <!-- 错误状态 -->
+      <div v-else-if="error" class="py-16 text-center">
+        <p class="text-red-500 text-sm">{{ error }}</p>
+        <button
+          @click="loadAccounts"
+          class="mt-4 px-4 py-2 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 transition-colors"
+        >
+          重新加载
+        </button>
+      </div>
+
+      <!-- 正常数据 -->
+      <template v-else>
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-gray-50">
+              <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">ID</th>
+              <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">用户名</th>
+              <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">邮箱</th>
+              <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">角色</th>
+              <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">状态</th>
+              <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">创建时间</th>
+              <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              v-for="item in filteredList"
+              :key="item.id"
+              class="hover:bg-gray-50 transition-colors"
+            >
+              <td class="px-4 py-4 text-sm text-gray-600 border-b">{{ item.id }}</td>
+              <td class="px-4 py-4 text-sm text-gray-600 border-b">{{ item.username }}</td>
+              <td class="px-4 py-4 text-sm text-gray-600 border-b">{{ item.email }}</td>
+              <td class="px-4 py-4 border-b">
+                <span
+                  :class="[
+                    'px-3 py-1 rounded text-xs',
+                    item.role === 'admin' ? 'bg-red-50 text-red-500' :
+                    item.role === 'user' ? 'bg-blue-50 text-blue-500' :
+                    'bg-gray-100 text-gray-500'
+                  ]"
+                >
+                  {{ item.role }}
+                </span>
+              </td>
+              <td class="px-4 py-4 border-b">
+                <span
+                  :class="[
+                    'px-3 py-1 rounded text-xs',
+                    item.status === 'active' ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'
+                  ]"
+                >
+                  {{ item.status === 'active' ? '启用' : '禁用' }}
+                </span>
+              </td>
+              <td class="px-4 py-4 text-sm text-gray-600 border-b">{{ formatDate(item.createdAt) }}</td>
+              <td class="px-4 py-4 border-b">
+                <div class="flex gap-2">
+                  <button
+                    @click="handleEdit(item)"
+                    class="px-3 py-1.5 bg-blue-50 text-blue-500 rounded text-xs hover:bg-blue-100 transition-colors"
+                  >
+                    编辑
+                  </button>
+                  <button
+                    :class="[
+                      'px-3 py-1.5 rounded text-xs transition-colors',
+                      item.status === 'active'
+                        ? 'bg-red-50 text-red-500 hover:bg-red-100'
+                        : 'bg-green-50 text-green-500 hover:bg-green-100'
+                    ]"
+                    @click="handleToggleStatus(item)"
+                  >
+                    {{ item.status === 'active' ? '禁用' : '启用' }}
+                  </button>
+                  <button
+                    @click="handleDelete(item)"
+                    class="px-3 py-1.5 bg-red-50 text-red-500 rounded text-xs hover:bg-red-100 transition-colors"
+                  >
+                    删除
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div v-if="filteredList.length === 0 && !loading" class="py-16 text-center text-gray-400 text-sm">
+          暂无数据
+        </div>
+      </template>
     </div>
 
     <!-- 分页 -->
@@ -234,22 +254,41 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive, toRefs } from 'vue'
-// 模拟数据
-const mockData = [
-  { id: 1, username: 'admin', email: 'admin@example.com', role: 'admin', status: 'active', createdAt: '2024-01-01' },
-  { id: 2, username: 'user1', email: 'user1@example.com', role: 'user', status: 'active', createdAt: '2024-01-02' },
-  { id: 3, username: 'user2', email: 'user2@example.com', role: 'user', status: 'inactive', createdAt: '2024-01-03' },
-  { id: 4, username: 'guest1', email: 'guest1@example.com', role: 'guest', status: 'active', createdAt: '2024-01-04' },
-  { id: 5, username: 'user3', email: 'user3@example.com', role: 'user', status: 'active', createdAt: '2024-01-05' },
-]
+import { ref, computed, reactive, toRefs, onMounted } from 'vue'
+
 const state = reactive({
     searchText:'',
     statusFilter:'',
     currentPage: 1,
     pageSize:10,
-    accounts:[...mockData]
-}),{searchText,statusFilter,currentPage,pageSize,accounts} = toRefs(state);
+    accounts:[],
+    loading:false,
+    error:null
+}),{searchText,statusFilter,currentPage,pageSize,accounts,loading,error} = toRefs(state)
+
+// 加载账户列表
+const loadAccounts = async () => {
+  loading.value = true
+  error.value = null
+
+  try {
+    const result = await vipFetch('account/list', {
+      method: 'GET'
+    })
+    accounts.value = result.data || []
+    console.log('账户列表加载成功:', result)
+  } catch (err) {
+    error.value = err.message || '加载失败'
+    useMessage?.error(error.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+// 页面加载时获取数据
+onMounted(() => {
+  loadAccounts()
+})
 
 // 过滤后的列表
 const filteredList = computed(() => {
@@ -307,35 +346,78 @@ const handleEdit = (item) => {
 }
 
 // 保存
-const handleSave = () => {
-  if (isEditing.value) {
-    const index = accounts.value.findIndex(i => i.id === formData.value.id)
-    if (index !== -1) {
-      Object.assign(accounts.value[index], formData.value)
+const handleSave = async () => {
+  try {
+    if (isEditing.value) {
+      // 更新账户
+      await vipFetch('account/update', {
+        method: 'POST',
+        body: formData.value
+      })
+      const index = accounts.value.findIndex(i => i.id === formData.value.id)
+      if (index !== -1) {
+        Object.assign(accounts.value[index], formData.value)
+      }
+      useMessage?.success('更新成功')
+    } else {
+      // 新增账户
+      const result = await vipFetch('account/create', {
+        method: 'POST',
+        body: formData.value
+      })
+      accounts.value.unshift({
+        ...result.data || formData.value,
+        id: result.data?.id || Date.now(),
+        status: 'active',
+        createdAt: new Date().toISOString().split('T')[0]
+      })
+      useMessage?.success('创建成功')
     }
-  } else {
-    accounts.value.unshift({
-      ...formData.value,
-      id: Date.now(),
-      status: 'active',
-      createdAt: new Date().toISOString().split('T')[0]
-    })
+    showModal.value = false
+  } catch (err) {
+    console.error('保存账户失败:', err)
+    useMessage?.error(err.message || '保存失败')
   }
-  showModal.value = false
 }
 
 // 切换状态
-const handleToggleStatus = (item) => {
-  item.status = item.status === 'active' ? 'inactive' : 'active'
+const handleToggleStatus = async (item) => {
+  try {
+    const newStatus = item.status === 'active' ? 'inactive' : 'active'
+    await vipFetch('account/status', {
+      method: 'POST',
+      body: {
+        id: item.id,
+        status: newStatus
+      }
+    })
+    item.status = newStatus
+    useMessage?.success(newStatus === 'active' ? '已启用' : '已禁用')
+  } catch (err) {
+    console.error('切换状态失败:', err)
+    useMessage?.error(err.message || '操作失败')
+  }
 }
 
 // 删除
-const handleDelete = (item) => {
-  if (confirm(`确定要删除 ${item.username} 吗?`)) {
+const handleDelete = async (item) => {
+  if (!confirm(`确定要删除 ${item.username} 吗?`)) {
+    return
+  }
+
+  try {
+    await vipFetch('account/delete', {
+      method: 'POST',
+      body: { id: item.id }
+    })
     const index = accounts.value.findIndex(i => i.id === item.id)
     if (index !== -1) {
       accounts.value.splice(index, 1)
     }
+    useMessage?.success('删除成功')
+  } catch (err) {
+    console.error('删除账户失败:', err)
+    useMessage?.error(err.message || '删除失败')
   }
 }
 

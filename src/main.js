@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import './style.css'
 import App from './App.vue'
 import { setupRouter } from '@setup/router'
+import { setupStore } from '@setup/store'
 // 配置参数
 sessionStorage.setItem('youloge',JSON.stringify({
     APIURL: 'https://api.youloge.com',
@@ -10,6 +11,7 @@ sessionStorage.setItem('youloge',JSON.stringify({
     EXPIRE:'2025-06-01'
 }));
 const app = createApp(App);
+setupStore(app);
 setupRouter(app);
 // app.use(router);
 app.mount('#app')

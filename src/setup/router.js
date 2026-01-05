@@ -30,13 +30,25 @@ const routes = [
                 component: components.Index
             },
             {
-                path: '/deploy',
-                component: components.Deploy
-            },{
                 path:'/account',
                 component:components.Account
+            },
+            {
+                path: '/material',
+                component: components.Material
+            },
+            {
+                path: '/video',
+                component: components.Video
             }
         ]
+
+    },
+    {
+        path:'/deploy',
+        name: 'deploy',
+        component: components.Deploy,
+        meta: { title: '开发配置' },
     },
     {
         path: '/login',

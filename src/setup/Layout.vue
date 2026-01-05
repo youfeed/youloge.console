@@ -17,6 +17,17 @@
           <span v-if="!sidebarCollapsed" class="nav-label">{{ item.label }}</span>
         </router-link>
       </nav>
+
+      <!-- 用户信息 -->
+      <div class="user-profile">
+        <div class="user-avatar">
+            <img :src="useImage(stateProfile?.avatar)" alt="" class="w-10 h-10">
+        </div>
+        <div v-if="!sidebarCollapsed" class="user-details">
+          <p class="user-name">{{ stateProfile?.name || '用户' }}</p>
+          <p class="user-role">{{ getRoleText(stateProfile?.role) }}</p>
+        </div>
+      </div>
     </aside>
 
     <!-- 主内容区 -->
@@ -28,7 +39,7 @@
           <span v-else>✕</span>
         </button>
         <div class="header-right">
-          <span class="user-info">{{ userInfo.name }}</span>
+          <span class="user-info">{{ stateProfile.name }}</span>
         </div>
       </header>
 
@@ -41,25 +52,44 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { RouterView } from 'vue-router'
+import { ref, computed, onMounted } from 'vue'
 
 const sidebarCollapsed = ref(false)
+const stateProfile = storeProfile()
 
-const userInfo = ref({
-  name: 'Admin'
-})
-
+// 菜单项
 const menuItems = [
   { path: '/', label: '首页', icon: '🏠' },
-  { path: '/deploy', label: '部署', icon: '🚀' },
   { path: '/account', label: '账户管理', icon: '👤' },
+  { path: '/material', label: '素材管理', icon: '📁' },
+  { path: '/video', label: '视频管理', icon: '🎬' },
   { path: '/settings', label: '设置', icon: '⚙️' }
 ]
 
+// 用户头像(从用户名生成)
+const userAvatar = computed(() => {
+  if (!stateProfile?.name) return '👤'
+  const name = stateProfile.name.charAt(0).toUpperCase()
+  return name
+})
+
+// 获取角色文本
+const getRoleText = (role) => {
+  const roleMap = {
+    admin: '管理员',
+    user: '普通用户',
+    guest: '访客'
+  }
+  return roleMap[role] || '用户'
+}
+
+// 切换侧边栏
 const toggleSidebar = () => {
   sidebarCollapsed.value = !sidebarCollapsed.value
 }
+onMounted(()=>{
+    console.log(stateProfile)
+})
 </script>
 
 <style scoped>
@@ -201,6 +231,61 @@ const toggleSidebar = () => {
   flex: 1;
   padding: 20px;
   overflow-y: auto;
+}
+
+/* 用户信息 */
+.user-profile {
+  margin-top: auto;
+  padding: 16px 20px;
+  border-top: 1px solid #333;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.user-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #fff;
+  margin: 0 0 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-role {
+  font-size: 12px;
+  color: #999;
+  margin: 0;
+}
+
+/* 侧边栏折叠时用户信息 */
+.sidebar.collapsed .user-profile {
+  padding: 16px 10px;
+  justify-content: center;
+}
+
+.sidebar.collapsed .user-details {
+  display: none;
 }
 
 /* 响应式 */

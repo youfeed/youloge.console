@@ -13,11 +13,14 @@ declare module 'vue' {
   export interface GlobalComponents {
     Account: typeof import('./views/Account.vue')['default']
     Deploy: typeof import('./views/Deploy.vue')['default']
+    DialogMessage: typeof import('./components/DialogMessage.vue')['default']
     Index: typeof import('./views/Index.vue')['default']
     Login: typeof import('./views/Login.vue')['default']
+    Material: typeof import('./views/Material.vue')['default']
     NotFound: typeof import('./views/NotFound.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    Video: typeof import('./views/Video.vue')['default']
     WaterMark: typeof import('./components/WaterMark.vue')['default']
   }
 }

@@ -13,7 +13,9 @@ export default defineConfig({
       dts:'src/auto-components.d.ts',
     }),
     AutoImport({
-      imports:['vue','pinia','vue-router'],
+      imports:['vue','pinia','vue-router',{
+        'youloge.plus':[['default','YouPlus']]
+      }],
       dirs:['src/composables','src/directives','src/stores'],
       vueTemplate:true,
       dts:'src/auto-imports.d.ts',

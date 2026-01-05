@@ -7,6 +7,7 @@
 export {}
 declare global {
   const EffectScope: typeof import('vue').EffectScope
+  const YouPlus: typeof import('youloge.plus').default
   const acceptHMRUpdate: typeof import('pinia').acceptHMRUpdate
   const apiFetch: typeof import('./composables/apiFetch.js').default
   const computed: typeof import('vue').computed
@@ -61,6 +62,7 @@ declare global {
   const shallowReactive: typeof import('vue').shallowReactive
   const shallowReadonly: typeof import('vue').shallowReadonly
   const shallowRef: typeof import('vue').shallowRef
+  const storeProfile: typeof import('./stores/storeProfile.js').default
   const storeToRefs: typeof import('pinia').storeToRefs
   const toRaw: typeof import('vue').toRaw
   const toRef: typeof import('vue').toRef
@@ -75,8 +77,11 @@ declare global {
   const useCssVars: typeof import('vue').useCssVars
   const useDebug: typeof import('./composables/useDebug.js').useDebug
   const useId: typeof import('vue').useId
+  const useImage: typeof import('./composables/useImage.js').default
   const useLink: typeof import('vue-router').useLink
+  const useMessage: typeof import('./composables/useMessage.js').default
   const useModel: typeof import('vue').useModel
+  const useProfileStore: typeof import('./stores/profile.js').useProfileStore
   const useRoute: typeof import('vue-router').useRoute
   const useRouter: typeof import('vue-router').useRouter
   const useSlots: typeof import('vue').useSlots
@@ -101,6 +106,7 @@ declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
     readonly EffectScope: UnwrapRef<typeof import('vue')['EffectScope']>
+    readonly YouPlus: UnwrapRef<typeof import('youloge.plus')['default']>
     readonly acceptHMRUpdate: UnwrapRef<typeof import('pinia')['acceptHMRUpdate']>
     readonly apiFetch: UnwrapRef<typeof import('./composables/apiFetch.js')['default']>
     readonly computed: UnwrapRef<typeof import('vue')['computed']>
@@ -155,6 +161,7 @@ declare module 'vue' {
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
+    readonly storeProfile: UnwrapRef<typeof import('./stores/storeProfile.js')['default']>
     readonly storeToRefs: UnwrapRef<typeof import('pinia')['storeToRefs']>
     readonly toRaw: UnwrapRef<typeof import('vue')['toRaw']>
     readonly toRef: UnwrapRef<typeof import('vue')['toRef']>
@@ -169,7 +176,9 @@ declare module 'vue' {
     readonly useCssVars: UnwrapRef<typeof import('vue')['useCssVars']>
     readonly useDebug: UnwrapRef<typeof import('./composables/useDebug.js')['useDebug']>
     readonly useId: UnwrapRef<typeof import('vue')['useId']>
+    readonly useImage: UnwrapRef<typeof import('./composables/useImage.js')['default']>
     readonly useLink: UnwrapRef<typeof import('vue-router')['useLink']>
+    readonly useMessage: UnwrapRef<typeof import('./composables/useMessage.js')['default']>
     readonly useModel: UnwrapRef<typeof import('vue')['useModel']>
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
     readonly useRouter: UnwrapRef<typeof import('vue-router')['useRouter']>
