@@ -4,13 +4,15 @@
         <!-- 页面头部 -->
         <div class="mb-5">
             <h1 class="text-2xl font-semibold text-gray-800">网络配置</h1>
-            <p class="text-sm text-gray-500 mt-1">配置 apiFetch 的请求地址、凭证与超时参数，保存后立即生效</p>
+            <p class="text-sm text-gray-500 mt-1">配置 apiFetch / vipFetch 的请求地址、凭证与超时参数，保存后立即生效</p>
         </div>
 
         <!-- 当前生效配置 -->
         <div class="mb-5 bg-blue-50 border border-blue-100 rounded-lg px-4 py-3 text-sm text-blue-800">
             <span class="font-medium">当前生效：</span>
             <span class="ml-1">{{ stateDeploy.APIURL || '未配置' }}</span>
+            <span class="mx-2 text-blue-300">|</span>
+            <span>VIP {{ stateDeploy.VIPURL || '未配置' }}</span>
             <span class="mx-2 text-blue-300">|</span>
             <span>超时 {{ stateDeploy.timeout }} ms</span>
         </div>
@@ -35,7 +37,19 @@
                     </div>
 
                     <div class="flex flex-col gap-2">
-                        <label for="api-key" class="text-sm font-medium text-gray-700">API KEY</label>
+                        <label for="vip-url" class="text-sm font-medium text-gray-700">VIP 地址</label>
+                        <input
+                            id="vip-url"
+                            v-model="stateDeploy.VIPURL"
+                            type="text"
+                            placeholder="https://vip.example.com"
+                            class="w-full px-3 py-2.5 border border-gray-300 rounded text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                        />
+                        <p class="text-xs text-gray-500">vipFetch 请求的基础地址，用于开发者后台接口</p>
+                    </div>
+
+                    <div class="flex flex-col gap-2">
+                        <label for="api-key" class="text-sm font-medium text-gray-700">APIKEY</label>
                         <div class="relative">
                             <input
                                 id="api-key"
@@ -143,11 +157,15 @@ const state = reactive({
 const { showApiKey, saving } = toRefs(state);
 
 /**
- * 校验并保存 apiFetch 请求配置
+ * 校验并保存 apiFetch / vipFetch 请求配置
  */
 const handleSave = () => {
     if (!(stateDeploy.APIURL || '').trim()) {
         useMessage?.error('请填写 API 地址');
+        return;
+    }
+    if (!(stateDeploy.VIPURL || '').trim()) {
+        useMessage?.error('请填写 VIP 地址');
         return;
     }
     if (!stateDeploy.validHeaders()) {
@@ -163,6 +181,7 @@ const handleSave = () => {
     try {
         stateDeploy.save({
             APIURL: stateDeploy.APIURL.trim(),
+            VIPURL: stateDeploy.VIPURL.trim(),
             APIKEY: (stateDeploy.APIKEY || '').trim(),
             timeout,
             headers: stateDeploy.headers || '',
