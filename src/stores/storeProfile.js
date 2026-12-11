@@ -22,22 +22,30 @@ export default defineStore('profile', () => {
         Object.assign(state, defaultProfile);
     };
 
-    // 登录并保存状态
+    // 登录并保存状态：token 与个人资料统一由 store 写入
     const login = (profile) => {
         if (!profile || !profile.access_token) {
             console.error('登录失败：无效的用户数据');
             return false;
         }
-        
+        // 会话凭证：useAuth 与 apiFetch 从 localStorage.youloge 读取
+        useStorage('youloge', profile);
+        // 个人资料：store 自身从 localStorage.profile 读取
         useStorage('profile', profile);
         reload();
         return true;
     };
 
-    // 登出并重置状态
-    const logout = () => {
+    // 清除登录凭证：useStorage 是合并写入，清空必须用整体覆盖
+    const clearSession = () => {
         localStorage.setItem('profile', '{}');
+        useStorage('youloge', { access_token: '', expire: 0 });
         $reset();
+    };
+
+    // 登出并重置状态，同时清除登录凭证
+    const logout = () => {
+        clearSession();
         window.location.reload();
         // 使用更友好的方式处理登出
         // window.location.href = '/login';
@@ -57,9 +65,9 @@ export default defineStore('profile', () => {
                 Object.assign(state, profile);
                 return true;
             } else if (access_token) {
-                // token已过期，清除无效数据
+                // token已过期，仅清除凭证，不再 reload 页面（避免刷新死循环）
                 console.log('Token已过期，需要重新登录');
-                logout();
+                clearSession();
             }
             
             return false;

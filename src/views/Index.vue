@@ -119,13 +119,6 @@ const quickItems = [
     icon: '🚀',
     bgColor: 'bg-orange-500'
   },
-  {
-    path: '/settings',
-    title: '系统设置',
-    desc: '修改系统配置',
-    icon: '⚙️',
-    bgColor: 'bg-gray-500'
-  }
 ]
 
 // 最近活动

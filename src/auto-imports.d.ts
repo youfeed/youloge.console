@@ -62,6 +62,7 @@ declare global {
   const shallowReactive: typeof import('vue').shallowReactive
   const shallowReadonly: typeof import('vue').shallowReadonly
   const shallowRef: typeof import('vue').shallowRef
+  const storeDeploy: typeof import('./stores/storeDeploy.js').default
   const storeProfile: typeof import('./stores/storeProfile.js').default
   const storeToRefs: typeof import('pinia').storeToRefs
   const toRaw: typeof import('vue').toRaw
@@ -82,6 +83,7 @@ declare global {
   const useMessage: typeof import('./composables/useMessage.js').default
   const useModel: typeof import('vue').useModel
   const useProfileStore: typeof import('./stores/profile.js').useProfileStore
+  const useProgress: typeof import('./composables/useProgress.js').useProgress
   const useRoute: typeof import('vue-router').useRoute
   const useRouter: typeof import('vue-router').useRouter
   const useSlots: typeof import('vue').useSlots
@@ -161,6 +163,7 @@ declare module 'vue' {
     readonly shallowReactive: UnwrapRef<typeof import('vue')['shallowReactive']>
     readonly shallowReadonly: UnwrapRef<typeof import('vue')['shallowReadonly']>
     readonly shallowRef: UnwrapRef<typeof import('vue')['shallowRef']>
+    readonly storeDeploy: UnwrapRef<typeof import('./stores/storeDeploy.js')['default']>
     readonly storeProfile: UnwrapRef<typeof import('./stores/storeProfile.js')['default']>
     readonly storeToRefs: UnwrapRef<typeof import('pinia')['storeToRefs']>
     readonly toRaw: UnwrapRef<typeof import('vue')['toRaw']>
@@ -180,6 +183,7 @@ declare module 'vue' {
     readonly useLink: UnwrapRef<typeof import('vue-router')['useLink']>
     readonly useMessage: UnwrapRef<typeof import('./composables/useMessage.js')['default']>
     readonly useModel: UnwrapRef<typeof import('vue')['useModel']>
+    readonly useProgress: UnwrapRef<typeof import('./composables/useProgress.js')['useProgress']>
     readonly useRoute: UnwrapRef<typeof import('vue-router')['useRoute']>
     readonly useRouter: UnwrapRef<typeof import('vue-router')['useRouter']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>

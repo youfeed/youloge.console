@@ -1,76 +1,70 @@
 /**
  * 消息提示
- * @param {*} message 
- * @param {*} message 消息内容
- * @param {*} type 消息类型
- * @param {*} duration 显示持续时间
- * @returns 
+ * 支持函数式调用：useMessage('内容') 或 useMessage({ type, content, duration })
  */
-import DialogMessage from '@components/DialogMessage.vue'
-// 创建挂载容器
-const createContainer = () => {
-  const container = document.createElement('div')
-  document.body.appendChild(container)
-  return container
-}
+import DialogMessage from '@components/DialogMessage.vue';
+
+// 默认配置
+let defaultOptions = {
+    type: 'info',
+    content: '',
+    duration: 3000,
+    target: 'body'
+};
 
 // 单例模式
-let messageInstance = null
-let container = null
+let messageInstance = null;
+let container = null;
 
-// 初始化消息实例
+// 创建挂载容器
+const createContainer = () => {
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    return element;
+};
+
+// 初始化消息组件实例
 const initInstance = () => {
-  if (!messageInstance) {
-    container = createContainer()
-    // 创建VNode
-    const app = createApp(DialogMessage).mount(container)
-    // 获取组件实例
-    messageInstance = app
-  }
-  return messageInstance
-}
+    if (!messageInstance) {
+        container = createContainer();
+        messageInstance = createApp(DialogMessage).mount(container);
+    }
+    return messageInstance;
+};
 
-// 核心方法
-const message = (options) => {
-  const instance = initInstance()
-  return instance.create(options)
-}
+// 核心方法：字符串或配置对象均可调用
+const message = (options = {}) => {
+    if (typeof window === 'undefined') {
+        return '';
+    }
+    const config = typeof options === 'string' ? { content: options } : options;
+    return initInstance().create({ ...defaultOptions, ...config });
+};
 
 // 快捷方法
-message.info = (content, options = {}) => {
-  return message({ ...options, type: 'info', content })
-}
-
-message.success = (content, options = {}) => {
-  return message({ ...options, type: 'success', content })
-}
-
-message.error = (content, options = {}) => {
-  return message({ ...options, type: 'error', content })
-}
-
-message.warning = (content, options = {}) => {
-  return message({ ...options, type: 'warning', content })
-}
+['info', 'success', 'error', 'warning'].forEach(type => {
+    message[type] = (content, options = {}) => message({ ...options, type, content });
+});
 
 // 关闭指定消息
 message.close = (uuid) => {
-  if (messageInstance) {
-    messageInstance.exposed.close(uuid)
-  }
-}
+    messageInstance?.close(uuid);
+};
 
-// 关闭所有消息
+// 关闭所有消息并销毁实例
 message.destroy = () => {
-  if (messageInstance) {
-    messageInstance.exposed.destroy()
-  }
-  // 清理DOM
-  if (container && container.parentNode) {
-    container.parentNode.removeChild(container)
-    container = null
-    messageInstance = null
-  }
-}
+    messageInstance?.destroy();
+    if (container?.parentNode) {
+        container.parentNode.removeChild(container);
+    }
+    container = null;
+    messageInstance = null;
+};
 
-export default message
+// 配置全局默认值
+message.config = (options = {}) => {
+    defaultOptions = { ...defaultOptions, ...options };
+    return defaultOptions;
+};
+
+export default message;
