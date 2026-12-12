@@ -52,8 +52,7 @@ const watermarkText = computed(() => {
     if (!stateProfile.uuid) {
         return props.text;
     }
-    const user = stateProfile.user || '';
-    return user ? `${stateProfile.uuid}+${user}` : `${stateProfile.uuid}`;
+    return stateProfile.user || '0000';
 });
 
 // 生成水印 Blob URL

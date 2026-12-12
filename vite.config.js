@@ -33,6 +33,7 @@ export default defineConfig({
         }
     },
     define:{
-        
+        __VERSION__: `"${process.env.npm_package_version || '1.0.0'}"`,
+        __UPDATED__: `"${Math.floor(Date.now() / 1000).toString(16).toLocaleUpperCase()}"`,
     }
 })

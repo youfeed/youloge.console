@@ -10,7 +10,7 @@
             >
                 <div class="h-15 flex items-center justify-center border-b border-gray-100 px-3">
                     <img src="/logo.svg" alt="Youloge" class="w-8 h-8 shrink-0" />
-                    <span v-if="!sidebarCollapsed" class="ml-2 font-bold tracking-wide text-gray-800">Youloge</span>
+                    <span v-if="!sidebarCollapsed" class="ml-2 font-bold tracking-wide text-gray-800">Youloge<sub>{{ version }}</sub></span>
                 </div>
                 <nav class="flex-1 py-4 overflow-y-auto">
                     <router-link
@@ -112,10 +112,11 @@
 <script setup>
 // 根组件：按登录态切换布局，侧边栏与标题栏统一在此承载
 const state = reactive({
+    version: __VERSION__,
     sidebarCollapsed: false,
     showUserMenu: false
 });
-const { sidebarCollapsed, showUserMenu } = toRefs(state);
+const { version,sidebarCollapsed, showUserMenu } = toRefs(state);
 const stateProfile = storeProfile();
 const router = useRouter();
 const route = useRoute();
