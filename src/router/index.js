@@ -49,7 +49,7 @@ router.beforeEach((to, from, next) => {
     useProgress.start();
     document.title = to.meta.title ? `${to.meta.title} - Youloge` : 'Youloge.com';
     if (to.matched.some(record => record.meta.requiresAuth) && !useAuth()) {
-        next({ name: 'login' });
+        next({ name: 'login', query: { redirect: to.fullPath } });
         return;
     }
     next();

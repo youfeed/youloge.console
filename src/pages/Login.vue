@@ -78,6 +78,7 @@
 
 <script setup>
 const router = useRouter();
+const route = useRoute();
 const stateProfile = storeProfile();
 const stateDeploy = storeDeploy();
 
@@ -85,8 +86,9 @@ const state = reactive({
     apikey: '',
     showApikey: false,
     loading: false,
+    silentRefreshing: false,
 });
-const { apikey, showApikey, loading } = toRefs(state);
+const { apikey, showApikey, loading, silentRefreshing } = toRefs(state);
 
 // APIKEY 展示文本，默认以圆点遮蔽
 const displayApikey = computed(() => {
@@ -95,6 +97,50 @@ const displayApikey = computed(() => {
     }
     return showApikey.value ? apikey.value : '•'.repeat(Math.min(apikey.value.length, 32));
 });
+
+/**
+ * 读取安全的站内跳转地址，避免 redirect 被篡改为外链
+ */
+const getRedirectPath = () => {
+    const target = route.query.redirect;
+    if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//')) {
+        return '/';
+    }
+    return target === '/login' ? '/' : target;
+};
+
+/**
+ * 静默续期：进入登录页时执行一次，成功则直接跳回原页面
+ */
+const handleSilentLogin = async () => {
+    if (silentRefreshing.value) {
+        return false;
+    }
+    const redirectPath = getRedirectPath();
+
+    // access_token 仍有效：无需续期，直接进入目标页
+    if (useAuth()) {
+        router.replace(redirectPath);
+        return true;
+    }
+
+    // 无可用 refresh_token：展示正常登录界面
+    if (!stateProfile.canRefresh()) {
+        return false;
+    }
+
+    silentRefreshing.value = true;
+    try {
+        const refreshed = await stateProfile.refreshSession();
+        if (!refreshed) {
+            return false;
+        }
+        router.replace(redirectPath);
+        return true;
+    } finally {
+        silentRefreshing.value = false;
+    }
+};
 
 /**
  * 解析 OAuth2 回调参数，兼容查询串与 hash 路由两种回传位置
@@ -139,6 +185,7 @@ const handleCallback = async () => {
     if (!isCallback) {
         return false;
     }
+    const redirectPath = getRedirectPath();
     clearCallbackParams();
     if (params.error) {
         useMessage?.error(params.error_description || params.error);
@@ -151,7 +198,7 @@ const handleCallback = async () => {
         // 授权码模式：回调带回 code，需调用 login/authorize 换取登录信息
         if (params.code) {
             profile = await apiFetch('login/authorize', { code: params.code, state: 100 });
-            console.log('profile', profile)
+            console.log('profile', profile);
         }
         // 拿到登录信息后统一交给 storeProfile 存储 token 与个人资料
         if (!stateProfile.login(profile)) {
@@ -159,7 +206,7 @@ const handleCallback = async () => {
             return true;
         }
         useMessage?.success('登录成功');
-        router.replace('/');
+        router.replace(redirectPath);
     } catch (error) {
         console.error('换取登录信息失败:', error);
         useMessage?.error(error?.message || '登录失败，请重试');
@@ -178,7 +225,8 @@ const handleLoginClick = () => {
         router.push('/deploy');
         return;
     }
-    const redirectUri = `${location.origin}/login`;
+    // 保留 redirect 参数，OAuth 回调后也能跳回原页面
+    const redirectUri = `${location.origin}${location.pathname}${location.search}`;
     const url = new URL('https://open.youloge.com/login.html');
     url.searchParams.set('client_id', state.apikey);
     url.searchParams.set('redirect_uri', redirectUri);
@@ -186,8 +234,13 @@ const handleLoginClick = () => {
     location.href = url.href;
 };
 
-onMounted(() => {
+onMounted(async () => {
     state.apikey = stateDeploy.APIKEY || '';
-    handleCallback();
+    // OAuth 回调优先处理；普通进入登录页时尝试一次静默续期
+    const handled = await handleCallback();
+    console.log('handled', handled);
+    if (!handled) {
+        await handleSilentLogin();
+    }
 });
 </script>

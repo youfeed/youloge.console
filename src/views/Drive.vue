@@ -19,10 +19,10 @@
             />
             <div class="flex items-center gap-2 ml-auto">
                 <button
-                    v-for="option in typeOptions"
+                    v-for="option in statusOptions"
                     :key="option.value"
                     type="button"
-                    @click="typeFilter = option.value"
+                    @click="selectStatus(option.value)"
                     :class="pillClass(option.value)"
                 >
                     {{ option.label }}
@@ -32,40 +32,44 @@
 
         <!-- 文件列表：固定高度，滚动到底自动加载下一页 -->
         <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-            <div v-if="loading && files.length === 0" class="py-16 text-center text-sm text-gray-500">加载中...</div>
-            <div v-else-if="error && files.length === 0" class="py-16 text-center">
-                <p class="text-red-500 text-sm">{{ error }}</p>
-                <button
-                    @click="loadFiles()"
-                    class="mt-4 px-4 py-2 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 transition-colors"
-                >
-                    重新加载
-                </button>
-            </div>
-            <template v-else>
-                <div ref="tableContainer" class="h-[560px] overflow-auto">
-                    <table class="w-full table-fixed border-collapse">
-                        <colgroup>
-                            <col class="w-32" />
-                            <col class="w-64" />
-                            <col class="w-48" />
-                            <col class="w-24" />
-                            <col class="w-24" />
-                            <col class="w-40" />
-                            <col class="w-24" />
-                        </colgroup>
-                        <thead>
-                            <tr class="sticky top-0 z-10 bg-gray-50">
-                                <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">UUID</th>
-                                <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">标题</th>
-                                <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">所属账户</th>
-                                <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">售价</th>
-                                <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">状态</th>
-                                <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">更新时间</th>
-                                <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">操作</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+            <div ref="tableContainer" class="h-[560px] overflow-auto">
+                <table class="w-full table-fixed border-collapse">
+                    <colgroup>
+                        <col class="w-32" />
+                        <col class="w-64" />
+                        <col class="w-48" />
+                        <col class="w-24" />
+                        <col class="w-24" />
+                        <col class="w-40" />
+                        <col class="w-24" />
+                    </colgroup>
+                    <thead>
+                        <tr class="sticky top-0 z-10 bg-gray-50">
+                            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">UUID</th>
+                            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">标题</th>
+                            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">所属账户</th>
+                            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">售价</th>
+                            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">状态</th>
+                            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">更新时间</th>
+                            <th class="px-4 py-4 text-left text-sm font-semibold text-gray-700 border-b border-gray-100">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-if="loading && files.length === 0">
+                            <td colspan="7" class="py-16 text-center text-sm text-gray-500">加载中...</td>
+                        </tr>
+                        <tr v-else-if="error && files.length === 0">
+                            <td colspan="7" class="py-16 text-center">
+                                <p class="text-red-500 text-sm">{{ error }}</p>
+                                <button
+                                    @click="reloadFiles()"
+                                    class="mt-4 px-4 py-2 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 transition-colors"
+                                >
+                                    重新加载
+                                </button>
+                            </td>
+                        </tr>
+                        <template v-else>
                             <tr
                                 v-for="item in filteredList"
                                 :key="item.uuid"
@@ -109,16 +113,16 @@
                             <tr v-if="filteredList.length === 0">
                                 <td colspan="7" class="py-16 text-center text-gray-400 text-sm">暂无文件</td>
                             </tr>
-                        </tbody>
-                    </table>
+                        </template>
+                    </tbody>
+                </table>
 
-                    <!-- 游标加载状态 -->
-                    <div v-if="loadingMore" class="py-4 text-center text-sm text-gray-500">加载中...</div>
-                    <div v-else-if="nextCursor" class="py-4 text-center text-xs text-gray-400">滚动到底部加载更多</div>
-                    <div v-else class="py-4 text-center text-xs text-gray-400">已加载全部数据</div>
-                    <div ref="loadMoreRef" class="h-8"></div>
-                </div>
-            </template>
+                <!-- 游标加载状态 -->
+                <div v-if="files.length > 0 && loadingMore" class="py-4 text-center text-sm text-gray-500">加载中...</div>
+                <div v-else-if="files.length > 0 && nextCursor" class="py-4 text-center text-xs text-gray-400">滚动到底部加载更多</div>
+                <div v-else-if="files.length > 0" class="py-4 text-center text-xs text-gray-400">已加载全部数据</div>
+                <div ref="loadMoreRef" class="h-8"></div>
+            </div>
         </div>
 
         <!-- 底部状态栏 -->
@@ -443,14 +447,17 @@
 // 云盘管理页面：按真实接口结构只读展示，详情从右侧抽屉加载并支持工单
 const state = reactive({
     searchText: '',
-    typeFilter: '',
+    statusFilter: null,
     files: [],
     loading: false,
     loadingMore: false,
     error: '',
     nextCursor: ''
 });
-const { searchText, typeFilter, files, loading, loadingMore, error, nextCursor } = toRefs(state);
+const { searchText, statusFilter, files, loading, loadingMore, error, nextCursor } = toRefs(state);
+
+// 每页请求条数
+const pageSize = 20;
 
 // 文件列表滚动容器与底部哨兵
 const tableContainer = useTemplateRef('tableContainer');
@@ -458,20 +465,18 @@ const loadMoreRef = useTemplateRef('loadMoreRef');
 const io = shallowRef(null);
 let observedRoot = null;
 
-// 类型筛选选项
-const typeOptions = [
-    { value: '', label: '全部' },
-    { value: 'document', label: '文档' },
-    { value: 'image', label: '图片' },
-    { value: 'video', label: '视频' },
-    { value: 'archive', label: '压缩包' },
-    { value: 'other', label: '其他' }
+// 状态筛选选项：null 全部，1 正常，0 下架，2 审核
+const statusOptions = [
+    { value: null, label: '全部' },
+    { value: 1, label: '正常' },
+    { value: 0, label: '下架' },
+    { value: 2, label: '审核' }
 ];
 
 // 胶囊样式
 const pillClass = (value) => [
     'px-3 py-1.5 rounded-full text-xs transition-colors',
-    typeFilter.value === value ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+    statusFilter.value === value ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
 ];
 
 // 根据关联图片的 mime / kind 推导文件类型
@@ -510,9 +515,6 @@ const filteredList = computed(() => {
         if (text && !keyword.includes(text)) {
             return false;
         }
-        if (typeFilter.value && getFileType(item) !== typeFilter.value) {
-            return false;
-        }
         return true;
     });
 });
@@ -523,8 +525,23 @@ const normalizeList = (result) => {
     return Array.isArray(payload) ? payload : [];
 };
 
+// 切换状态：重置游标后从第一页重新请求
+const selectStatus = (value) => {
+    statusFilter.value = value;
+    reloadFiles();
+};
+
+// 重置列表并重新加载第一页
+const reloadFiles = () => {
+    files.value = [];
+    nextCursor.value = '';
+    error.value = '';
+    loadFiles(null, false);
+    nextTick(() => tableContainer.value?.scrollTo({ top: 0 }));
+};
+
 // 加载文件列表：append 为 true 时追加下一页
-const loadFiles = async (cursor = '', append = false) => {
+const loadFiles = async (cursor = null, append = false) => {
     if (append) {
         if (loadingMore.value || !cursor) {
             return;
@@ -535,10 +552,7 @@ const loadFiles = async (cursor = '', append = false) => {
         error.value = '';
     }
     try {
-        const params = {};
-        if (cursor) {
-            params.cursor = cursor;
-        }
+        const params = { status: statusFilter.value, cursor, limit: pageSize };
         const result = await vipFetch('drive/list', params);
         const list = normalizeList(result);
         files.value = append ? [...files.value, ...list] : list;
@@ -774,21 +788,24 @@ const formatTime = (value) => {
     return new Date(String(value).replace(' ', 'T')).toLocaleString('zh-CN', { hour12: false });
 };
 
-// 状态文本：优先使用接口返回的 status_text
+// 状态文本：1 正常，0 下架，2 审核
 const getStatusText = (item) => {
-    if (item?.status_text) {
-        return item.status_text;
-    }
-    return Number(item?.status) === 1 ? '正常' : '禁用';
+    const statusMap = {
+        1: '正常',
+        0: '下架',
+        2: '审核'
+    };
+    const status = Number(item?.status);
+    return statusMap[status] || item?.status_text || '未知';
 };
 
-// 状态样式：正常绿色，草稿琥珀色，其他灰色
+// 状态样式：正常绿色，审核琥珀色，下架灰色
 const getStatusClass = (item) => {
-    const text = getStatusText(item);
-    if (Number(item?.status) === 1 || text === '正常') {
+    const status = Number(item?.status);
+    if (status === 1) {
         return 'px-2 py-1 rounded bg-emerald-50 text-emerald-600';
     }
-    if (text === '草稿') {
+    if (status === 2) {
         return 'px-2 py-1 rounded bg-amber-50 text-amber-600';
     }
     return 'px-2 py-1 rounded bg-gray-100 text-gray-500';

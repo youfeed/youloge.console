@@ -4,6 +4,8 @@ import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
+import Package from './package.json' with { type: 'json' }
+
 // https://vite.dev/config/
 export default defineConfig({
     plugins: [vue(), tailwindcss(),
@@ -33,7 +35,7 @@ export default defineConfig({
         }
     },
     define:{
-        __VERSION__: `"${process.env.npm_package_version || '1.0.0'}"`,
+        __VERSION__: `"${Package.version}"`,
         __UPDATED__: `"${Math.floor(Date.now() / 1000).toString(16).toLocaleUpperCase()}"`,
     }
 })

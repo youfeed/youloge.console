@@ -37,7 +37,7 @@ export default (pathname, params = {}, timeout) => {
             clearTimeout(timer);
             // 务必清除本地Token 否则陷入无限循环
             if (error && error.code === 401) {
-                useStorage('youloge', { expire: 0 });
+                conmsole.log('error.code === 401');
                 location.reload();
             }
             if (error) {

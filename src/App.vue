@@ -34,8 +34,8 @@
                         {{ stateProfile?.name?.charAt(0)?.toUpperCase() || '👤' }}
                     </div>
                     <div v-if="!sidebarCollapsed" class="flex-1 min-w-0">
-                        <p class="text-sm font-medium text-gray-800 truncate">{{ stateProfile?.name || '用户' }}</p>
-                        <p class="text-xs text-gray-400">{{ getRoleText(stateProfile?.role) }}</p>
+                        <p class="text-sm font-medium text-gray-800 truncate">{{ stateProfile?.name || '开发者' }}</p>
+                        <p class="text-xs text-gray-400">@{{ stateProfile?.user }}</p>
                     </div>
                     <button
                         v-if="!sidebarCollapsed"
@@ -55,7 +55,7 @@
                         @click.stop
                     >
                         <div class="px-4 py-2 text-xs text-gray-400 border-b border-gray-100 truncate">
-                            {{ stateProfile?.name || '用户' }} · {{ getRoleText(stateProfile?.role) }}
+                            {{ stateProfile?.name || '开发者' }} · 开发者
                         </div>
                         <button
                             type="button"
@@ -97,7 +97,7 @@
                         <AppIcon :name="toggleIcon" class="text-2xl" />
                     </button>
                     <div class="flex items-center gap-4">
-                        <span class="text-sm text-gray-800">{{ stateProfile?.name || '用户' }}</span>
+                        <span class="text-sm text-gray-800">{{ stateProfile?.mail || '-' }}</span>
                     </div>
                 </header>
 
@@ -129,23 +129,13 @@ const toggleIcon = computed(() => sidebarCollapsed.value ? 'menu' : 'close');
 const menuItems = [
     { path: '/', label: '首页', icon: 'home' },
     { path: '/account', label: '账户管理', icon: 'person' },
-    { path: '/material', label: '素材管理', icon: 'folder' },
+    { path: '/drive', label: '云盘管理', icon: 'cloud' },
     { path: '/video', label: '视频管理', icon: 'movie' },
     { path: '/notes', label: '笔记管理', icon: 'description' },
     { path: '/article', label: '文章管理', icon: 'article' },
-    { path: '/drive', label: '云盘管理', icon: 'cloud' },
+    { path: '/material', label: '素材管理', icon: 'folder' },
     { path: '/keywords', label: '标签管理', icon: 'sell' }
 ];
-
-// 角色文本映射
-const getRoleText = (role) => {
-    const roleMap = {
-        admin: '管理员',
-        user: '普通用户',
-        guest: '访客'
-    };
-    return roleMap[role] || '用户';
-};
 
 // 切换侧边栏伸缩状态
 const toggleSidebar = () => {
