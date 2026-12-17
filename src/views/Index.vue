@@ -7,7 +7,7 @@
         </div>
 
         <!-- 统计卡片 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-7">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5 mb-7">
             <div
                 v-for="card in statCards"
                 :key="card.key"
@@ -23,35 +23,14 @@
             </div>
         </div>
 
-        <!-- 快捷通道 -->
-        <div class="mb-7">
-            <h2 class="text-xl font-semibold text-gray-800 mb-5">快捷通道</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
-                <router-link
-                    v-for="item in quickItems"
-                    :key="item.path"
-                    :to="item.path"
-                    class="bg-white rounded-xl p-6 shadow-sm flex items-center gap-5 no-underline hover:-translate-y-1 hover:shadow-md transition-all duration-200"
-                >
-                    <div :class="['w-16 h-16 rounded-xl flex items-center justify-center shrink-0', item.bgColor]">
-                        <AppIcon :name="item.icon" class="text-3xl text-white" />
-                    </div>
-                    <div class="min-w-0">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-1">{{ item.title }}</h3>
-                        <p class="text-sm text-gray-400">{{ item.desc }}</p>
-                    </div>
-                </router-link>
-            </div>
-        </div>
-
         <!-- 最近操作日志 -->
         <div class="bg-white rounded-xl p-6 shadow-sm">
             <div class="flex items-center justify-between mb-5">
                 <h2 class="text-xl font-semibold text-gray-800">最近操作日志</h2>
-                <span class="text-xs text-gray-400">{{ logs.length }} 条记录</span>
+                <span v-if="logLoading || logLoadingMore" class="text-xs text-gray-400">加载中...</span>
             </div>
 
-            <div class="h-[420px] overflow-y-auto pr-2">
+            <div ref="logScrollContainer" class="h-[420px] overflow-y-auto pr-2">
                 <div v-if="logLoading && logs.length === 0" class="py-12 text-center text-sm text-gray-500">加载中...</div>
                 <div v-else-if="logError && logs.length === 0" class="py-12 text-center">
                     <p class="text-sm text-red-500">{{ logError }}</p>
@@ -72,53 +51,41 @@
                         <div class="flex items-start justify-between gap-4">
                             <div class="flex items-center gap-3 min-w-0">
                                 <img
-                                    v-if="log.account?.avatar"
-                                    :src="useImage(log.account.avatar, 80)"
-                                    :alt="getOperatorName(log)"
-                                    class="w-9 h-9 rounded-full object-cover bg-gray-100 shrink-0"
+                                    v-if="getOwnerIcon(log)"
+                                    :src="useImage(getOwnerIcon(log), 80)"
+                                    :alt="getOwnerTitle(log)"
+                                    class="w-10 h-10 rounded object-cover bg-gray-100 shrink-0"
                                 />
+                                <span v-else class="w-10 h-10 rounded bg-gray-100 flex items-center justify-center shrink-0">
+                                    <AppIcon name="folder" class="text-lg text-gray-400" />
+                                </span>
                                 <div class="min-w-0">
-                                    <div class="text-sm text-gray-800 truncate">{{ getOperatorName(log) }}</div>
-                                    <div class="text-xs text-gray-400 truncate">{{ formatTime(log.created) }}</div>
+                                    <div class="text-sm text-gray-800 truncate">{{ getOwnerTitle(log) }}</div>
+                                    <div class="text-xs text-gray-400 truncate">{{ log.owner?.description || '-' }}</div>
+                                    <div class="text-xs text-gray-400">#{{ log.owner?.uuid || '-' }}</div>
                                 </div>
                             </div>
-                            <span
-                                class="px-2 py-1 rounded text-xs shrink-0"
-                                :class="getFieldClass(log.field)"
-                            >
-                                {{ getFieldText(log.field) }}
-                            </span>
+                            <div class="flex items-center gap-2 shrink-0 text-xs">
+                                <span class="px-2 py-1 rounded bg-blue-50 text-blue-600">{{ log.field }}</span>
+                                <span class="text-gray-500">{{ log.oldest }} → {{ log.latest }}</span>
+                            </div>
                         </div>
-                        <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <span class="text-gray-400 shrink-0">操作对象</span>
-                                <span class="text-gray-700 truncate max-w-[320px]">{{ getOwnerTitle(log) }}</span>
-                                <span class="text-xs text-gray-400">#{{ log.owner?.uuid || '-' }}</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-gray-400 shrink-0">变更</span>
-                                <span class="px-2 py-0.5 bg-gray-100 text-gray-500 rounded text-xs">{{ getOldValue(log) }}</span>
-                                <span class="text-gray-400">→</span>
-                                <span class="px-2 py-0.5 bg-emerald-50 text-emerald-600 rounded text-xs">{{ getNewValue(log) }}</span>
-                            </div>
+                        <div class="mt-3 flex items-center gap-2 min-w-0 text-xs text-gray-400">
+                            <img
+                                v-if="log.account?.avatar"
+                                :src="useImage(log.account.avatar, 80)"
+                                :alt="getOperatorName(log)"
+                                class="w-5 h-5 rounded-full object-cover bg-gray-100 shrink-0"
+                            />
+                            <span class="text-gray-600 truncate">{{ getOperatorName(log) }}</span>
+                            <span class="shrink-0">{{ formatTime(log.created) }}</span>
                         </div>
                         <div v-if="getRemark(log)" class="mt-2 text-sm text-gray-600 bg-gray-50 rounded px-3 py-2">
                             {{ getRemark(log) }}
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="mt-5 flex items-center justify-center gap-3">
-                <button
-                    v-if="logCursor"
-                    @click="loadMoreLogs"
-                    :disabled="logLoadingMore"
-                    class="px-5 py-2 border border-gray-300 rounded text-sm text-gray-600 hover:border-blue-500 hover:text-blue-500 transition-colors disabled:opacity-50"
-                >
-                    {{ logLoadingMore ? '加载中...' : '加载更多' }}
-                </button>
-                <span v-else-if="logs.length" class="text-xs text-gray-400">已加载全部日志</span>
+                <div ref="logLoadMoreRef" class="h-8"></div>
             </div>
         </div>
     </div>
@@ -132,6 +99,7 @@ const state = reactive({
     account: 0,
     drive: 0,
     notes: 0,
+    article: 0,
     video: 0,
     logs: [],
     logCursor: '',
@@ -143,6 +111,7 @@ const {
     account,
     drive,
     notes,
+    article,
     video,
     logs,
     logCursor,
@@ -153,6 +122,13 @@ const {
 
 // 每页日志条数
 const pageSize = 20;
+
+// 日志列表滚动容器、底部哨兵与观察器
+const logScrollContainer = useTemplateRef('logScrollContainer');
+const logLoadMoreRef = useTemplateRef('logLoadMoreRef');
+const logIo = shallowRef(null);
+let observedLogRoot = null;
+let logInitRequested = false;
 
 // 当前日期
 const currentDate = computed(() => {
@@ -182,38 +158,9 @@ const statCards = computed(() => [
     { key: 'account', label: '账户总数', value: formatCount(account.value), icon: 'person', bgColor: 'bg-blue-500' },
     { key: 'drive', label: '云盘数量', value: formatCount(drive.value), icon: 'cloud', bgColor: 'bg-emerald-500' },
     { key: 'notes', label: '笔记数量', value: formatCount(notes.value), icon: 'description', bgColor: 'bg-orange-500' },
+    { key: 'article', label: '文章数量', value: formatCount(article.value), icon: 'article', bgColor: 'bg-rose-500' },
     { key: 'video', label: '视频数量', value: formatCount(video.value), icon: 'movie', bgColor: 'bg-purple-500' }
 ]);
-
-// 快捷通道
-const quickItems = [
-    { path: '/account', title: '账户管理', desc: '管理用户账户和权限', icon: 'person', bgColor: 'bg-blue-500' },
-    { path: '/material', title: '素材管理', desc: '管理媒体素材', icon: 'folder', bgColor: 'bg-emerald-500' },
-    { path: '/video', title: '视频管理', desc: '管理视频内容', icon: 'movie', bgColor: 'bg-purple-500' },
-    { path: '/deploy', title: '部署配置', desc: '配置部署参数', icon: 'settings', bgColor: 'bg-orange-500' }
-];
-
-// 字段中文映射
-const fieldLabelMap = {
-    status: '状态',
-    price: '价格',
-    amount: '金额',
-    description: '描述'
-};
-
-// 获取字段展示文本
-const getFieldText = (field) => fieldLabelMap[field] || field || '字段';
-
-// 根据字段返回标签样式
-const getFieldClass = (field) => {
-    if (field === 'status') {
-        return 'bg-emerald-50 text-emerald-600';
-    }
-    if (['price', 'amount'].includes(field)) {
-        return 'bg-amber-50 text-amber-600';
-    }
-    return 'bg-blue-50 text-blue-600';
-};
 
 // 获取操作人名称
 const getOperatorName = (log) => log?.account?.name || log?.account?.user || log?.account?.mail || '-';
@@ -221,12 +168,8 @@ const getOperatorName = (log) => log?.account?.name || log?.account?.user || log
 // 获取被操作对象标题
 const getOwnerTitle = (log) => log?.owner?.title || log?.owner?.uuid || '-';
 
-// 展示旧值 / 新值，空值用 - 占位
-const displayValue = (value) => value === null || value === undefined || value === '' ? '-' : String(value);
-
-const getOldValue = (log) => displayValue(log?.oldest);
-
-const getNewValue = (log) => displayValue(log?.latest);
+// 获取被操作对象缩略图 key
+const getOwnerIcon = (log) => log?.owner?.image?.etag || '';
 
 // 获取备注
 const getRemark = (log) => log?.remark || '';
@@ -245,6 +188,7 @@ const loadOverview = async () => {
         account.value = Number(data.account) || 0;
         drive.value = Number(data.drive) || 0;
         notes.value = Number(data.notes) || 0;
+        article.value = Number(data.article) || 0;
         video.value = Number(data.video) || 0;
     } catch (err) {
         // 接口异常时保留默认 0
@@ -283,22 +227,104 @@ const loadLogs = async (cursor = null, append = false) => {
 
 // 重置并重新加载日志
 const reloadLogs = () => {
+    logInitRequested = true;
     logs.value = [];
     logCursor.value = '';
     logError.value = '';
     loadLogs(null, false);
 };
 
-// 按游标加载更多日志
-const loadMoreLogs = () => {
+// 判断底部哨兵是否仍在可视范围内
+const isLogLoadMoreVisible = () => {
+    const root = logScrollContainer.value;
+    const target = logLoadMoreRef.value;
+    if (!root || !target) {
+        return false;
+    }
+    return target.getBoundingClientRect().top <= root.getBoundingClientRect().bottom + 24;
+};
+
+// 重新挂载哨兵，保持可见时触发下一轮加载
+const reobserveLogLoadMore = async () => {
+    await nextTick();
+    if (!logIo.value || !logLoadMoreRef.value || !logCursor.value || !isLogLoadMoreVisible()) {
+        return;
+    }
+    logIo.value.unobserve(logLoadMoreRef.value);
+    logIo.value.observe(logLoadMoreRef.value);
+};
+
+// 哨兵进入视野时加载：首屏空列表自动加载首页，其余按游标追加
+const loadMoreLogsIfVisible = async () => {
+    if (logLoading.value || logLoadingMore.value) {
+        return;
+    }
+    if (!logInitRequested && logs.value.length === 0 && !logError.value) {
+        logInitRequested = true;
+        await loadLogs(null, false);
+        if (logCursor.value) {
+            await reobserveLogLoadMore();
+        }
+        return;
+    }
     if (!logCursor.value) {
         return;
     }
-    loadLogs(logCursor.value, true);
+    const cursor = logCursor.value;
+    await loadLogs(cursor, true);
+    if (!logCursor.value || logCursor.value === cursor) {
+        return;
+    }
+    await reobserveLogLoadMore();
 };
+
+// 初始化日志观察器，哨兵进入视野时请求 index/logger
+const setupLogObserver = () => {
+    const root = logScrollContainer.value;
+    const target = logLoadMoreRef.value;
+    if (!root || !target) {
+        return;
+    }
+    if (logIo.value && observedLogRoot !== root) {
+        logIo.value.disconnect();
+        logIo.value = null;
+    }
+    if (!logIo.value) {
+        logIo.value = new IntersectionObserver((entries) => {
+            if (entries.some(entry => entry.isIntersecting)) {
+                loadMoreLogsIfVisible();
+            }
+        }, {
+            root,
+            rootMargin: '0px 0px 24px 0px',
+            threshold: 0
+        });
+        observedLogRoot = root;
+    }
+    logIo.value.disconnect();
+    logIo.value.observe(target);
+};
+
+// 销毁观察器
+const destroyLogObserver = () => {
+    logIo.value?.disconnect();
+    logIo.value = null;
+    observedLogRoot = null;
+};
+
+watch([logScrollContainer, logLoadMoreRef], () => {
+    if (!logScrollContainer.value || !logLoadMoreRef.value) {
+        destroyLogObserver();
+        return;
+    }
+    setupLogObserver();
+});
 
 onMounted(() => {
     loadOverview();
-    loadLogs();
+});
+
+onUnmounted(() => {
+    destroyLogObserver();
 });
 </script>
